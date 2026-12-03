@@ -33,8 +33,9 @@ import java.util.Locale;
 
 /**
  * The sidebar: groups on the left, the selected group's channels in the middle, the selected
- * channel's programmes on the right. Rows are never focusable — the highlight is moved by
- * MainActivity's key handling, so the three columns cannot disagree about where the cursor is.
+ * channel's programmes on the right. Both side columns stay folded until asked for (LEFT / RIGHT).
+ * Rows are never focusable — the highlight is moved by MainActivity's key handling, so the three
+ * columns cannot disagree about where the cursor is.
  */
 public class ChannelListComponent extends FrameLayout implements IControlComponent {
     private final ChannelNavigator mNavigator;
@@ -76,7 +77,8 @@ public class ChannelListComponent extends FrameLayout implements IControlCompone
     private OnChannelSelectedListener mSelectionListener;
     private OnProgramClickListener mProgramClickListener;
     private EpgManager mEpgManager;
-    private boolean mProgramListVisible = false;
+    /** 选中的频道有节目单可看；节目单栏平时收起，按右键进入时才展开。 */
+    private boolean mHasPrograms = false;
     private static final String TAG = "ChannelListComponent";
 
     public enum FocusPanel { GROUPS, CHANNELS, PROGRAMS }
@@ -450,16 +452,20 @@ public class ChannelListComponent extends FrameLayout implements IControlCompone
         mProgramAdapterRef = programAdapter;
         programAdapter.setRowClickListener(this::onProgramRowTap);
         mProgramRecyclerView.setAdapter(programAdapter);
-        mProgramListContainer.setVisibility(VISIBLE);
-        mProgramListVisible = true;
+        mHasPrograms = true;
+        boolean focused = mFocusPanel == FocusPanel.PROGRAMS;
+        mProgramListContainer.setVisibility(focused ? VISIBLE : GONE);
 
         // 落在正在看的节目上：直播时是当前节目，回看时是正在回看的节目
         long focusTime = mProgramFocusTimeMs > 0 ? mProgramFocusTimeMs : System.currentTimeMillis();
         int selectIndex = nearestProgramIndex(windowPrograms, focusTime);
         mSelectedProgramIndex = selectIndex;
         programAdapter.setSelectedIndex(selectIndex);
-        programAdapter.setFocused(mFocusPanel == FocusPanel.PROGRAMS);
-        scrollToCentered(mProgramRecyclerView, selectIndex, PROGRAM_ROW_HEIGHT_DP);
+        programAdapter.setFocused(focused);
+        if (focused) {
+            // 收起时不滚：没布局过的列表高度为 0，scrollToCentered 会一直 post 重试
+            scrollToCentered(mProgramRecyclerView, selectIndex, PROGRAM_ROW_HEIGHT_DP);
+        }
     }
 
     /**
@@ -502,7 +508,7 @@ public class ChannelListComponent extends FrameLayout implements IControlCompone
             return;
         }
         mProgramListContainer.setVisibility(GONE);
-        mProgramListVisible = false;
+        mHasPrograms = false;
         if (mFocusPanel == FocusPanel.PROGRAMS) {
             // The panel the cursor was in just disappeared; it cannot stay there.
             moveFocusToChannels();
@@ -570,11 +576,15 @@ public class ChannelListComponent extends FrameLayout implements IControlCompone
         mGroupAdapter.setFocused(true);
         mAdapter.setFocusOnChannels(false);
         setProgramsFocused(false);
+        mProgramListContainer.setVisibility(GONE);
     }
 
+    /** 右键展开节目单栏并把光标移进去；选中的频道没有节目单时什么也不做。 */
     public void moveFocusToPrograms() {
-        if (!mProgramListVisible) return;
+        if (!mHasPrograms) return;
         mFocusPanel = FocusPanel.PROGRAMS;
+        mProgramListContainer.setVisibility(VISIBLE);
+        scrollToCentered(mProgramRecyclerView, mSelectedProgramIndex, PROGRAM_ROW_HEIGHT_DP);
         setGroupColumnVisible(false);
         mGroupAdapter.setFocused(false);
         mAdapter.setFocusOnChannels(false);
@@ -588,6 +598,7 @@ public class ChannelListComponent extends FrameLayout implements IControlCompone
         mGroupAdapter.setFocused(false);
         mAdapter.setFocusOnChannels(true);
         setProgramsFocused(false);
+        mProgramListContainer.setVisibility(GONE);
         mAdapter.rebindAfterLayout(mRecyclerView);
     }
 

@@ -107,11 +107,12 @@
     <string name="catchup_badge">回放标记</string>
     <string name="clock_always">时间常显</string>
     <string name="clock_always_hint">信息栏收起后，右上角仍然显示当前时间。</string>
+    <string name="zap_card_position">换台信息位置</string>
+    <string name="zap_card_bottom">左下角</string>
+    <string name="zap_card_top">左上角</string>
     <string name="catchup_badge_hint">回看时在画面角落显示一个小标记，提示当前不是直播。</string>
     <string name="back_to_live">回到直播</string>
 
-    <string name="exit_confirm_title">退出 LiteTV？</string>
-    <string name="exit_confirm_message">确定要退出吗？</string>
     <string name="exit_cancel">取消</string>
 
     <!-- 应用内自更新（从 GitHub Releases 检查，随发布提供 update.json） -->
@@ -177,7 +178,4 @@
     <string name="language_system">跟随系统</string>
     <string name="language_zh">简体中文</string>
     <string name="language_en">English</string>
-    <string name="exit_keep_watching">继续观看</string>
-    <string name="exit_leave">退出</string>
-    <string name="exit_resume_hint">下次打开会继续播放 %1$s</string>
 </resources>

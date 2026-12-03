@@ -21,7 +21,7 @@ import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
 
 /**
- * 频道台标块：有台标显示台标（浅底），没有台标或加载失败时显示由台名生成的文字块（深灰底）。
+ * 频道台标块：有台标显示台标（透明底，白色台标也看得清），没有台标或加载失败时显示由台名生成的文字块（深灰底）。
  *
  * <p>尺寸固定，所以频道列表里有无台标的行都能对齐。HUD、换台卡片、频道列表共用。
  */
@@ -111,7 +111,7 @@ public class ChannelLogoView extends FrameLayout {
     }
 
     private void showImage() {
-        mBg.setColor(CineViews.color(getContext(), R.color.cine_focus));
+        mBg.setColor(android.graphics.Color.TRANSPARENT);
         mMonogram.setVisibility(GONE);
         mImage.setVisibility(VISIBLE);
     }

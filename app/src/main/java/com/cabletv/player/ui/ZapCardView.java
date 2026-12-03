@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.cabletv.player.R;
+import com.cabletv.player.config.AppConfig;
 import com.cabletv.player.epg.EpgManager;
 import com.cabletv.player.model.Channel;
 
@@ -21,7 +22,7 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * 换台时左上角弹出的轻量卡片：台号、台标、台名、当前节目与进度，几秒后自动消失。
+ * 换台时左下角（或左上角，见设置）弹出的轻量卡片：台号、台标、台名、当前节目与进度，几秒后自动消失。
  *
  * <p>换台不再弹出底部 HUD，这样 HUD 不在时左右键始终是「频道列表 / 设置」。
  */
@@ -108,9 +109,10 @@ public class ZapCardView extends LinearLayout {
     }
 
     public FrameLayout.LayoutParams createLayoutParams() {
+        boolean top = AppConfig.isZapCardAtTop();
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(360),
-                FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
-        lp.setMargins(dp(48), dp(28), 0, 0);
+                FrameLayout.LayoutParams.WRAP_CONTENT, (top ? Gravity.TOP : Gravity.BOTTOM) | Gravity.START);
+        lp.setMargins(dp(48), top ? dp(28) : 0, 0, top ? 0 : dp(40));
         return lp;
     }
 
@@ -118,6 +120,8 @@ public class ZapCardView extends LinearLayout {
     public void show(int number, Channel channel, int sourceIndex,
             @Nullable EpgManager.Program current, @Nullable String next) {
         bind(number, channel, sourceIndex, current, next);
+        // 每次弹出时按设置重新定位，设置改了不用重建
+        setLayoutParams(createLayoutParams());
         removeCallbacks(mHide);
         animate().cancel();
         setAlpha(1f);

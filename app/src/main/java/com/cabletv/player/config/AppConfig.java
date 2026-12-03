@@ -109,6 +109,7 @@ public class AppConfig {
     private static final String MERGE_SAME_NAME_CHANNELS_KEY = "app_merge_same_name_channels";
     private static final String CATCHUP_BADGE_KEY = "app_catchup_badge";
     private static final String CLOCK_ALWAYS_KEY = "app_clock_always";
+    private static final String ZAP_CARD_TOP_KEY = "app_zap_card_top";
 
     private static final String DEFAULT_EPG_URL = "";
     /**
@@ -415,5 +416,14 @@ public class AppConfig {
 
     public static void setClockAlwaysOn(boolean on) {
         write(CLOCK_ALWAYS_KEY, on);
+    }
+
+    /** 换台卡片是否显示在左上角；默认 false，即左下角。 */
+    public static boolean isZapCardAtTop() {
+        return read(ZAP_CARD_TOP_KEY, false);
+    }
+
+    public static void setZapCardAtTop(boolean top) {
+        write(ZAP_CARD_TOP_KEY, top);
     }
 }

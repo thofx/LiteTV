@@ -107,11 +107,12 @@
     <string name="catchup_badge">Replay badge</string>
     <string name="clock_always">Always show clock</string>
     <string name="clock_always_hint">Keeps the clock in the top-right corner even when the info bar is hidden.</string>
+    <string name="zap_card_position">Channel info position</string>
+    <string name="zap_card_bottom">Bottom left</string>
+    <string name="zap_card_top">Top left</string>
     <string name="catchup_badge_hint">Shows a small replay mark in the corner while you are watching a replay.</string>
     <string name="back_to_live">Live</string>
 
-    <string name="exit_confirm_title">Exit LiteTV?</string>
-    <string name="exit_confirm_message">Are you sure you want to exit?</string>
     <string name="exit_cancel">Cancel</string>
 
     <!-- Self-update (checks GitHub Releases; the manifests are published per release) -->
@@ -177,7 +178,4 @@
     <string name="language_system">System default</string>
     <string name="language_zh">简体中文</string>
     <string name="language_en">English</string>
-    <string name="exit_keep_watching">Keep watching</string>
-    <string name="exit_leave">Exit</string>
-    <string name="exit_resume_hint">Next time LiteTV opens on %1$s</string>
 </resources>

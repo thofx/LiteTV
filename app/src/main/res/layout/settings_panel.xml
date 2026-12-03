@@ -496,6 +496,43 @@
                     android:textColor="@color/apple_text_secondary"
                     android:textSize="12sp" />
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/zap_card_position"
+                    android:textColor="@color/apple_text_primary"
+                    android:textSize="15sp" />
+
+                <RadioGroup
+                    android:id="@+id/zap_card_position_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <RadioButton
+                        android:id="@+id/zap_card_bottom"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/apple_row_focus"
+                        android:buttonTint="@color/cine_radio_tint"
+                        android:padding="6dp"
+                        android:text="@string/zap_card_bottom"
+                        android:textColor="@color/cine_focus_text"
+                        android:textSize="15sp" />
+
+                    <RadioButton
+                        android:id="@+id/zap_card_top"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/apple_row_focus"
+                        android:buttonTint="@color/cine_radio_tint"
+                        android:padding="6dp"
+                        android:text="@string/zap_card_top"
+                        android:textColor="@color/cine_focus_text"
+                        android:textSize="15sp" />
+                </RadioGroup>
+
 
                 <!-- ================= Playback ================= -->
                 <TextView

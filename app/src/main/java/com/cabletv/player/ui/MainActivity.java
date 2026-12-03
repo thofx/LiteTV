@@ -216,7 +216,7 @@ public class MainActivity extends Activity {
             }));
         }
 
-        // 换台卡片：左上角，几秒后自动消失
+        // 换台卡片：位置见设置（默认左下角），几秒后自动消失
         ZapCardView zapCard = new ZapCardView(this);
         rootView.addView(zapCard, zapCard.createLayoutParams());
         mOverlay = new PlaybackOverlayController(this, mVideoView, mTimeShiftBar, zapCard,
@@ -797,6 +797,10 @@ public class MainActivity extends Activity {
      */
     private void refreshTimeShiftBar(boolean forceShow) {
         refreshCornerOverlay();
+        if (forceShow) {
+            // HUD 与换台卡片内容重复，卡片在左下角时还会叠在一起
+            mOverlay.hideZapCard();
+        }
         if (mTimeShiftBar == null) {
             return;
         }
@@ -1757,7 +1761,7 @@ public class MainActivity extends Activity {
             // 返回只收起 HUD，不改变播放状态：暂停仍暂停、回看仍回看
             mTimeShiftBar.hideSmooth();
         } else {
-            showExitConfirmDialog();
+            handleBackToExit();
         }
     }
 
@@ -1784,35 +1788,20 @@ public class MainActivity extends Activity {
         mOverlay.pause(pausedAt);
     }
 
-    /** Asks before leaving the player, using a modern obsidian styled dialog. */
-    private void showExitConfirmDialog() {
-        android.app.Dialog dialog = new android.app.Dialog(this);
-        dialog.setContentView(R.layout.dialog_exit_confirm);
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(
-                    android.graphics.Color.TRANSPARENT));
-            dialog.getWindow().setDimAmount(0.7f);
+    /** 两次返回之间的最长间隔：超过就当作重新开始，只提示不退出。 */
+    private static final long EXIT_BACK_WINDOW_MS = 2_000;
+    private long mLastExitBackAtMs;
+
+    /** 第一次返回只提示「再按一次返回键退出」，2 秒内再按才退出；不弹对话框，免得还要左右选。 */
+    private void handleBackToExit() {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - mLastExitBackAtMs < EXIT_BACK_WINDOW_MS) {
+            finish();
+            return;
         }
-        android.widget.Button btnCancel = dialog.findViewById(R.id.btn_cancel);
-        android.widget.Button btnConfirm = dialog.findViewById(R.id.btn_confirm);
-        android.widget.TextView message = dialog.findViewById(R.id.dialog_message);
-        Channel current = mChannelRepository.getChannel(mCurrentChannelIndex);
-        if (message != null && current != null) {
-            // 告诉用户下次打开会接着播哪个台，退出就不那么「怕丢」
-            message.setText(getString(R.string.exit_resume_hint, current.name));
-        }
-        if (btnConfirm != null) {
-            btnConfirm.setOnClickListener(v -> {
-                dialog.dismiss();
-                finish();
-            });
-        }
-        if (btnCancel != null) {
-            btnCancel.setOnClickListener(v -> dialog.dismiss());
-            // 默认焦点在「继续观看」：连按返回不会误退出
-            btnCancel.requestFocus();
-        }
-        dialog.show();
+        mLastExitBackAtMs = now;
+        android.widget.Toast.makeText(this, R.string.press_again_to_exit,
+                android.widget.Toast.LENGTH_SHORT).show();
     }
 
     private void playChannel(int index) {

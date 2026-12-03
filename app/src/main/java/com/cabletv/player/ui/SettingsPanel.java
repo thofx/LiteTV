@@ -93,6 +93,7 @@ public class SettingsPanel extends android.widget.FrameLayout implements UpdateM
     private RadioGroup mEpgPreferenceGroup;
     private RadioGroup mVideoRenderModeGroup;
     private RadioGroup mVideoDecodeModeGroup;
+    private RadioGroup mZapCardPositionGroup;
     private ToggleSwitchView mVideoTunnelingToggle;
     private TextView mEpgM3uEmbeddedText;
     private TextView mM3uFilePathText;
@@ -143,6 +144,7 @@ public class SettingsPanel extends android.widget.FrameLayout implements UpdateM
         mLanguageGroup = findViewById(R.id.language_group);
         mEpgPreferenceGroup = findViewById(R.id.epg_preference_group);
         mVideoRenderModeGroup = findViewById(R.id.video_render_mode_group);
+        mZapCardPositionGroup = findViewById(R.id.zap_card_position_group);
         mVideoDecodeModeGroup = findViewById(R.id.video_decode_mode_group);
         mVideoTunnelingToggle = findViewById(R.id.video_tunneling_toggle);
         mEpgM3uEmbeddedText = findViewById(R.id.epg_m3u_embedded);
@@ -369,6 +371,8 @@ public class SettingsPanel extends android.widget.FrameLayout implements UpdateM
             Toast.makeText(getContext(), R.string.epg_preference_saved, Toast.LENGTH_SHORT).show();
             mHost.onConfigurationChanged();
         });
+        mZapCardPositionGroup.setOnCheckedChangeListener((group, checkedId) ->
+                AppConfig.setZapCardAtTop(checkedId == R.id.zap_card_top));
         mVideoRenderModeGroup.setOnCheckedChangeListener((group, checkedId) -> {
             AppConfig.setVideoRenderMode(checkedId == R.id.video_render_texture
                     ? AppConfig.RENDER_TEXTURE : AppConfig.RENDER_SURFACE);
@@ -406,6 +410,7 @@ public class SettingsPanel extends android.widget.FrameLayout implements UpdateM
         mMergeSameNameToggle.setChecked(AppConfig.isMergeSameNameChannelsEnabled());
         mCatchupBadgeToggle.setChecked(AppConfig.isCatchupBadgeEnabled());
         mClockAlwaysToggle.setChecked(AppConfig.isClockAlwaysOn());
+        mZapCardPositionGroup.check(AppConfig.isZapCardAtTop() ? R.id.zap_card_top : R.id.zap_card_bottom);
         renderUpdateStatus();
         updateM3uEpgInfo();
         updateM3uFileInfo();
